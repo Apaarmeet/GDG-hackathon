@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSpace — AI Real Estate Companion</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cream: #F5F0E8;
+            --dark: #0F0D0A;
+            --charcoal: #1C1A16;
+            --warm-gray: #2E2B26;
+            --mid-gray: #4A4740;
+            --light-gray: #8A8780;
+            --accent-gold: #C9A84C;
+            --accent-warm: #D4714A;
+            --accent-teal: #3A8C7E;
+            --accent-blue: #4A6FA5;
+            --accent-rose: #C46E78;
+            --border-light: rgba(201, 168, 76, 0.18);
+            --border-mid: rgba(201, 168, 76, 0.35);
+            --glass-bg: rgba(15, 13, 10, 0.75);
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'DM Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--cream);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* === NOISE TEXTURE OVERLAY === */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* === NAV === */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 13, 10, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid var(--border-light);
+        }
+
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--cream);
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: scale(0.8);
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light-gray);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--cream);
+        }
+
+        .nav-cta {
+            background: var(--accent-gold);
+            color: var(--dark);
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-cta:hover {
+            background: var(--cream);
+            transform: translateY(-1px);
+        }
+
+        /* === HERO === */
+        .hero {
+            min-height: 100vh;
+            padding: 160px 60px 100px;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .hero-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201, 168, 76, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201, 168, 76, 0.04) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+        }
+
+        .hero-bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.08) 0%, transparent 70%);
+            top: 50%;
+            right: 10%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(201, 168, 76, 0.1);
+            border: 0.5px solid var(--border-mid);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-gold);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        .hero-tag::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(48px, 5vw, 72px);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            color: var(--cream);
+            margin-bottom: 28px;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--accent-gold);
+        }
+
+        .hero-sub {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--light-gray);
+            line-height: 1.7;
+            max-width: 520px;
+            margin-bottom: 48px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--dark);
+            padding: 16px 36px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-body);
+        }
+
+        .btn-primary:hover {
+            background: var(--cream);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.25);
+        }
+
+        .btn-secondary {
+            color: var(--cream);
+            padding: 16px 36px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 400;
+            text-decoration: none;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 0.5px solid rgba(245, 240, 232, 0.25);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-mid);
+            color: var(--accent-gold);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--light-gray);
+            font-weight: 400;
+        }
+
+        /* === HERO RIGHT: AI CHAT DEMO === */
+        .hero-demo {
+            position: relative;
+            z-index: 2;
+        }
+
+        .demo-card {
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .demo-header {
+            background: var(--warm-gray);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 0.5px solid var(--border-light);
+        }
+
+        .demo-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .demo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .demo-dot:nth-child(1) {
+            background: #FF5F57;
+        }
+
+        .demo-dot:nth-child(2) {
+            background: #FFBD2E;
+        }
+
+        .demo-dot:nth-child(3) {
+            background: #28CA41;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            color: var(--light-gray);
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        .demo-live {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #3A8C7E;
+            font-weight: 500;
+        }
+
+        .demo-live::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #3A8C7E;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .demo-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 420px;
+            overflow: hidden;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: fadeSlideUp 0.4s ease both;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-msg.user {
+            flex-direction: row-reverse;
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .avatar-ai {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-warm));
+            color: var(--dark);
+            font-family: var(--font-display);
+        }
+
+        .avatar-user {
+            background: var(--warm-gray);
+            color: var(--light-gray);
+            font-size: 11px;
+        }
+
+        .chat-bubble {
+            background: var(--warm-gray);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--cream);
+            max-width: 85%;
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-msg.user .chat-bubble {
+            background: rgba(201, 168, 76, 0.15);
+            border-color: var(--border-light);
+        }
+
+        .chat-bubble strong {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .property-cards-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .prop-mini {
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .prop-mini-price {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+
+        .prop-mini-loc {
+            font-size: 11px;
+            color: var(--light-gray);
+            margin-top: 2px;
+        }
+
+        .prop-mini-tag {
+            display: inline-block;
+            background: rgba(58, 140, 126, 0.2);
+            color: var(--accent-teal);
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .demo-input-bar {
+            padding: 16px 24px;
+            border-top: 0.5px solid var(--border-light);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: var(--warm-gray);
+        }
+
+        .demo-input {
+            flex: 1;
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 100px;
+            padding: 10px 20px;
+            font-size: 13px;
+            color: var(--cream);
+            font-family: var(--font-body);
+            outline: none;
+        }
+
+        .demo-input::placeholder {
+            color: var(--light-gray);
+        }
+
+        .demo-send {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .demo-send:hover {
+            background: var(--cream);
+            transform: scale(1.05);
+        }
+
+        /* === SECTIONS === */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: var(--accent-gold);
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 4vw, 54px);
+            font-weight: 600;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            color: var(--cream);
+        }
+
+        h2 em {
+            font-style: italic;
+            color: var(--accent-gold);
+        }
+
+        /* === FEATURES SECTION === */
+        .features {
+            padding: 120px 60px;
+            background: var(--charcoal);
+            border-top: 0.5px solid var(--border-light);
+            border-bottom: 0.5px solid var(--border-light);
+        }
+
+        .features-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+
+        .features-header .section-label {
+            justify-content: center;
+        }
+
+        .features-header .section-label::before {
+            display: none;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: var(--border-light);
+            border: 0.5px solid var(--border-light);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .feature-card {
+            background: var(--charcoal);
+            padding: 48px 40px;
+            transition: background 0.3s;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .feature-card:hover {
+            background: var(--warm-gray);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 24px;
+            border: 0.5px solid var(--border-mid);
+        }
+
+        .feature-card h3 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 12px;
+            line-height: 1.2;
+            letter-spacing: -0.3px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--light-gray);
+            line-height: 1.7;
+        }
+
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+
+        /* === MARKET MAP SECTION === */
+        .market-section {
+            padding: 120px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .map-viz {
+            position: relative;
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 1.2;
+        }
+
+        .map-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201, 168, 76, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201, 168, 76, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .map-zones {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zone {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .zone:hover {
+            transform: scale(1.05);
+        }
+
+        .zone-1 {
+            width: 120px;
+            height: 120px;
+            background: rgba(201, 168, 76, 0.12);
+            border-color: rgba(201, 168, 76, 0.4);
+            color: var(--accent-gold);
+            top: 30%;
+            left: 25%;
+        }
+
+        .zone-2 {
+            width: 90px;
+            height: 90px;
+            background: rgba(58, 140, 126, 0.12);
+            border-color: rgba(58, 140, 126, 0.4);
+            color: var(--accent-teal);
+            top: 50%;
+            left: 55%;
+        }
+
+        .zone-3 {
+            width: 70px;
+            height: 70px;
+            background: rgba(212, 113, 74, 0.12);
+            border-color: rgba(212, 113, 74, 0.4);
+            color: var(--accent-warm);
+            top: 20%;
+            left: 60%;
+        }
+
+        .zone-4 {
+            width: 100px;
+            height: 100px;
+            background: rgba(74, 111, 165, 0.12);
+            border-color: rgba(74, 111, 165, 0.4);
+            color: var(--accent-blue);
+            top: 55%;
+            left: 20%;
+        }
+
+        .map-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .map-dot::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            animation: sonar 2s ease-out infinite;
+        }
+
+        @keyframes sonar {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            border: 0.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--light-gray);
+            margin-bottom: 6px;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--glass-bg);
+            border: 0.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .map-overlay-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 4px;
+        }
+
+        .map-overlay-val {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--cream);
+        }
+
+        .map-overlay-sub {
+            font-size: 11px;
+            color: var(--light-gray);
+        }
+
+        /* === MATCHMAKER SECTION === */
+        .matchmaker {
+            padding: 0 60px 120px;
+            background: var(--dark);
+        }
+
+        .match-container {
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 32px;
+            overflow: hidden;
+        }
+
+        .match-header {
+            padding: 60px 60px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .match-form {
+            padding: 40px 60px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--light-gray);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .form-select,
+        .form-input {
+            background: var(--dark);
+            border: 0.5px solid rgba(245, 240, 232, 0.15);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 14px;
+            color: var(--cream);
+            font-family: var(--font-body);
+            outline: none;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .form-select:focus,
+        .form-input:focus {
+            border-color: var(--border-mid);
+        }
+
+        .form-select option {
+            background: var(--dark);
+        }
+
+        .lifestyle-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            grid-column: 1 / -1;
+        }
+
+        .chip {
+            padding: 8px 18px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 0.5px solid rgba(245, 240, 232, 0.15);
+            color: var(--light-gray);
+            background: transparent;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .chip.active {
+            background: rgba(201, 168, 76, 0.15);
+            border-color: var(--border-mid);
+            color: var(--accent-gold);
+        }
+
+        .match-results {
+            padding: 0 60px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .match-card {
+            background: var(--dark);
+            border: 0.5px solid var(--border-light);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .match-card:hover {
+            border-color: var(--border-mid);
+            transform: translateY(-2px);
+        }
+
+        .match-card-img {
+            height: 160px;
+            background: var(--warm-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .property-visual {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--glass-bg);
+            border: 0.5px solid var(--border-light);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .match-score {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--accent-gold);
+            color: var(--dark);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .match-card-body {
+            padding: 20px;
+        }
+
+        .match-price {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--cream);
+            letter-spacing: -0.5px;
+        }
+
+        .match-location {
+            font-size: 13px;
+            color: var(--light-gray);
+            margin-top: 2px;
+            margin-bottom: 12px;
+        }
+
+        .match-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--light-gray);
+            padding-top: 12px;
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .commute-bar {
+            grid-column: 1 / -1;
+            background: var(--warm-gray);
+            border: 0.5px solid var(--border-light);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .commute-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(58, 140, 126, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .commute-info {
+            flex: 1;
+        }
+
+        .commute-label {
+            font-size: 12px;
+            color: var(--light-gray);
+            margin-bottom: 2px;
+        }
+
+        .commute-val {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-teal);
+        }
+
+        .commute-route {
+            font-size: 12px;
+            color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .route-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+        }
+
+        /* === LISTING GEN SECTION === */
+        .listing-section {
+            padding: 120px 60px;
+            background: var(--charcoal);
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .listing-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+            margin-top: 60px;
+        }
+
+        .upload-zone {
+            border: 1px dashed rgba(201, 168, 76, 0.3);
+            border-radius: 20px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(201, 168, 76, 0.02);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--border-mid);
+            background: rgba(201, 168, 76, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .upload-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--cream);
+            margin-bottom: 8px;
+        }
+
+        .upload-sub {
+            font-size: 13px;
+            color: var(--light-gray);
+        }
+
+        .voice-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            background: rgba(212, 113, 74, 0.15);
+            border: 0.5px solid rgba(212, 113, 74, 0.3);
+            color: var(--accent-warm);
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .voice-btn:hover {
+            background: rgba(212, 113, 74, 0.25);
+        }
+
+        .voice-wave {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .voice-wave span {
+            display: block;
+            width: 3px;
+            background: var(--accent-warm);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .voice-wave span:nth-child(1) {
+            height: 8px;
+        }
+
+        .voice-wave span:nth-child(2) {
+            height: 14px;
+            animation-delay: 0.1s;
+        }
+
+        .voice-wave span:nth-child(3) {
+            height: 10px;
+            animation-delay: 0.2s;
+        }
+
+        .voice-wave span:nth-child(4) {
+            height: 16px;
+            animation-delay: 0.15s;
+        }
+
+        .voice-wave span:nth-child(5) {
+            height: 8px;
+            animation-delay: 0.05s;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            50% {
+                transform: scaleY(1.5);
+            }
+        }
+
+        .generated-listing {
+            background: var(--dark);
+            border: 0.5px solid var(--border-light);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .listing-preview-header {
+            padding: 20px 24px;
+            border-bottom: 0.5px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .listing-preview-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+
+        .listing-preview-body {
+            padding: 24px;
+        }
+
+        .listing-generated-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .listing-generated-sub {
+            font-size: 13px;
+            color: var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .listing-features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .listing-feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--light-gray);
+        }
+
+        .listing-feature::before {
+            content: '✓';
+            width: 18px;
+            height: 18px;
+            background: rgba(58, 140, 126, 0.2);
+            color: var(--accent-teal);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .listing-desc {
+            font-size: 14px;
+            color: var(--light-gray);
+            line-height: 1.8;
+            padding-top: 16px;
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .lang-switch {
+            display: flex;
+            gap: 4px;
+            background: var(--warm-gray);
+            border-radius: 100px;
+            padding: 4px;
+        }
+
+        .lang-btn {
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--light-gray);
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .lang-btn.active {
+            background: var(--accent-gold);
+            color: var(--dark);
+        }
+
+        /* === HOW IT WORKS === */
+        .how-it-works {
+            padding: 120px 60px;
+            background: var(--dark);
+        }
+
+        .steps-container {
+            margin-top: 80px;
+            position: relative;
+        }
+
+        .steps-line {
+            position: absolute;
+            left: 31px;
+            top: 24px;
+            bottom: 24px;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--accent-gold), transparent);
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 32px;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-num {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-content h3 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+            padding-top: 16px;
+        }
+
+        .step-content p {
+            font-size: 15px;
+            color: var(--light-gray);
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        /* === PRICING === */
+        .pricing {
+            padding: 120px 60px;
+            background: var(--charcoal);
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .pricing-header {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 80px;
+        }
+
+        .pricing-header .section-label {
+            justify-content: center;
+        }
+
+        .pricing-header .section-label::before {
+            display: none;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            background: var(--dark);
+            border: 0.5px solid var(--border-light);
+            border-radius: 24px;
+            padding: 40px 36px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .price-card.featured {
+            background: var(--warm-gray);
+            border-color: var(--border-mid);
+        }
+
+        .price-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .price-plan {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .price-card.featured .price-plan {
+            color: var(--accent-gold);
+        }
+
+        .price-amount {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--cream);
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .price-period {
+            font-size: 13px;
+            color: var(--light-gray);
+            margin-bottom: 32px;
+        }
+
+        .price-features {
+            list-style: none;
+            margin-bottom: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .price-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--light-gray);
+        }
+
+        .price-features li::before {
+            content: '—';
+            color: var(--accent-gold);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .price-featured-badge {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-gold);
+            color: var(--dark);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 18px;
+            border-radius: 100px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        /* === FOOTER === */
+        footer {
+            padding: 80px 60px 48px;
+            background: var(--dark);
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-desc {
+            font-size: 14px;
+            color: var(--light-gray);
+            line-height: 1.7;
+            max-width: 280px;
+            margin-bottom: 28px;
+        }
+
+        .footer-col h4 {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--cream);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            font-size: 14px;
+            color: var(--light-gray);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-gold);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 32px;
+            border-top: 0.5px solid var(--border-light);
+        }
+
+        .footer-copy {
+            font-size: 13px;
+            color: var(--mid-gray);
+        }
+
+        .footer-badges {
+            display: flex;
+            gap: 12px;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--charcoal);
+            border: 0.5px solid var(--border-light);
+            border-radius: 100px;
+            padding: 6px 14px;
+            font-size: 11px;
+            color: var(--light-gray);
+            font-weight: 500;
+        }
+
+        /* === ANIMATIONS === */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Staggered children */
+        .stagger>* {
+            animation: none;
+        }
+
+        .stagger.visible>*:nth-child(1) {
+            animation: fadeSlideUp 0.5s 0.1s both ease;
+        }
+
+        .stagger.visible>*:nth-child(2) {
+            animation: fadeSlideUp 0.5s 0.2s both ease;
+        }
+
+        .stagger.visible>*:nth-child(3) {
+            animation: fadeSlideUp 0.5s 0.3s both ease;
+        }
+
+        /* === RESPONSIVE TWEAKS === */
+        @media (max-width: 900px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 120px 24px 60px;
+                gap: 48px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .market-section {
+                grid-template-columns: 1fr;
+                padding: 80px 24px;
+            }
+
+            .match-header {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                padding: 32px 24px 0;
+            }
+
+            .match-form {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+
+            .match-results {
+                grid-template-columns: 1fr;
+                padding: 0 24px 32px;
+            }
+
+            .listing-container {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            h1 {
+                font-size: 42px;
+            }
+
+            h2 {
+                font-size: 36px;
+            }
+
+            .features,
+            .listing-section,
+            .how-it-works,
+            .pricing {
+                padding: 80px 24px;
+            }
+
+            .matchmaker {
+                padding: 0 24px 80px;
+            }
+
+            .hero-stats {
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="nav-logo">
+            <div class="nav-logo-dot"></div>
+            SmartSpace
+        </div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#market">Market Intel</a></li>
+            <li><a href="#matchmaker">Matchmaker</a></li>
+            <li><a href="#listings">Auto-Listings</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+        </ul>
+        <a href="#matchmaker" class="nav-cta">Find Your Space</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-bg-glow"></div>
+
+        <div class="hero-content">
+            <div class="hero-tag">AI-Powered Real Estate Companion</div>
+            <h1>Your <em>digital realtor,</em><br>redefined.</h1>
+            <p class="hero-sub">SmartSpace unifies city-wide market intelligence, lifestyle-aware property matching, and
+                zero-friction listing creation — all in one AI-native platform. In English or Hindi.</p>
+            <div class="hero-actions">
+                <a href="#matchmaker" class="btn-primary">
+                    Start Matching →
+                </a>
+                <a href="#features" class="btn-secondary">
+                    See How It Works
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="stat-num">2.4M+</div>
+                    <div class="stat-label">Listings Analysed</div>
+                </div>
+                <div>
+                    <div class="stat-num">98%</div>
+                    <div class="stat-label">Match Accuracy</div>
+                </div>
+                <div>
+                    <div class="stat-num">47 Cities</div>
+                    <div class="stat-label">Across India</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI CHAT DEMO -->
+        <div class="hero-demo">
+            <div class="demo-card">
+                <div class="demo-header">
+                    <div class="demo-dots">
+                        <div class="demo-dot"></div>
+                        <div class="demo-dot"></div>
+                        <div class="demo-dot"></div>
+                    </div>
+                    <span class="demo-title">SmartSpace AI</span>
+                    <span class="demo-live">LIVE</span>
+                </div>
+                <div class="demo-body" id="chatBody">
+                    <div class="chat-msg" style="animation-delay:0s">
+                        <div class="chat-avatar avatar-ai">S</div>
+                        <div class="chat-bubble">Namaste! I'm SmartSpace AI. Tell me about your ideal home — lifestyle,
+                            budget, commute preferences — and I'll find your perfect match. 🏡</div>
+                    </div>
+                    <div class="chat-msg user" style="animation-delay:0.3s">
+                        <div class="chat-avatar avatar-user">You</div>
+                        <div class="chat-bubble">3BHK under ₹1.2Cr, close to Cyber City Gurgaon. I need metro access and
+                            a quiet neighbourhood for my family.</div>
+                    </div>
+                    <div class="chat-msg" style="animation-delay:0.6s">
+                        <div class="chat-avatar avatar-ai">S</div>
+                        <div class="chat-bubble">
+                            Perfect! Based on your lifestyle profile, I found <strong>3 excellent matches</strong>
+                            within 8km of Cyber City with HUDA City Centre metro access:
+                            <div class="property-cards-mini">
+                                <div class="prop-mini">
+                                    <div class="prop-mini-price">₹98.5L</div>
+                                    <div class="prop-mini-loc">Sector 56, Gurugram</div>
+                                    <div class="prop-mini-tag">🚇 12 min metro</div>
+                                </div>
+                                <div class="prop-mini">
+                                    <div class="prop-mini-price">₹1.1Cr</div>
+                                    <div class="prop-mini-loc">DLF Phase 2</div>
+                                    <div class="prop-mini-tag">🏫 School nearby</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-input-bar">
+                    <input type="text" class="demo-input" placeholder="Ask me anything about properties…"
+                        id="chatInput">
+                    <button class="demo-send" onclick="sendChat()" aria-label="Send message">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+        <div class="features-header fade-up">
+            <div class="section-label">Core Capabilities</div>
+            <h2>Everything a realtor does,<br><em>powered by AI</em></h2>
+        </div>
+
+        <div class="features-grid stagger">
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(201,168,76,0.1)">🗺️</div>
+                <h3>City-Wide Market Intelligence</h3>
+                <p>Interactive heatmaps showing price per sq.ft., appreciation rates, upcoming infrastructure projects,
+                    and neighbourhood sentiment — updated in real time.</p>
+                <div class="feature-tag">→ Hyper-local analytics</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(58,140,126,0.1)">🏠+🏢</div>
+                <h3>Paired Home + Office Matching</h3>
+                <p>The only platform that finds your ideal home AND office together — with real commute calculations,
+                    lifestyle scoring, and neighbourhood compatibility.</p>
+                <div class="feature-tag">→ Commute-aware AI</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(212,113,74,0.1)">📸+🎙️</div>
+                <h3>Auto-Generated Listings</h3>
+                <p>Upload photos and speak voice notes in Hindi or English. SmartSpace generates professional property
+                    listings with descriptions, pricing, and key highlights instantly.</p>
+                <div class="feature-tag">→ Multimodal AI</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(74,111,165,0.1)">🧠</div>
+                <h3>Conversational Property Search</h3>
+                <p>Chat naturally in English or Hindi. Ask "show me 2BHKs near good schools under ₹80L" and get curated
+                    results with reasoning, not just a filtered list.</p>
+                <div class="feature-tag">→ Bilingual AI chat</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(196,110,120,0.1)">📊</div>
+                <h3>Investment Scoring</h3>
+                <p>Every listing gets an AI-powered investment score based on rental yield, appreciation potential,
+                    liquidity, and upcoming development — so you buy smart.</p>
+                <div class="feature-tag">→ Risk-adjusted returns</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(201,168,76,0.1)">📄</div>
+                <h3>Zero-Friction Paperwork</h3>
+                <p>Auto-fill legal documents, generate sale agreements, verify RERA registrations, and track deal
+                    milestones — your AI handles the paperwork so you don't have to.</p>
+                <div class="feature-tag">→ End-to-end lifecycle</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARKET MAP SECTION -->
+    <section class="market-section" id="market">
+        <div class="map-viz fade-up">
+            <div class="map-grid"></div>
+            <div class="map-zones">
+                <div class="zone zone-1">Gurugram<br>▲ 12.4%</div>
+                <div class="zone zone-2">Noida<br>▲ 8.1%</div>
+                <div class="zone zone-3">Faridabad<br>▲ 5.2%</div>
+                <div class="zone zone-4">Dwarka<br>▲ 9.7%</div>
+            </div>
+            <div class="map-dot" style="top:38%;left:32%"></div>
+            <div class="map-dot" style="top:55%;left:58%;animation-delay:0.5s"></div>
+            <div class="map-dot" style="top:28%;left:65%;animation-delay:1s"></div>
+            <div class="map-dot" style="top:60%;left:28%;animation-delay:1.5s"></div>
+            <div class="map-overlay">
+                <div class="map-overlay-title">Avg Price / Sq.Ft</div>
+                <div class="map-overlay-val">₹8,240</div>
+                <div class="map-overlay-sub">NCR Region · Live data</div>
+            </div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:var(--accent-gold)"></div>Hot market
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:var(--accent-teal)"></div>Growing
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:var(--accent-blue)"></div>Stable
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:var(--accent-warm)"></div>Emerging
+                </div>
+            </div>
+        </div>
+
+        <div class="fade-up" style="transition-delay:0.2s">
+            <div class="section-label">Market Intelligence</div>
+            <h2>City-wide data,<br><em>hyperlocal</em> depth</h2>
+            <p style="color:var(--light-gray);font-size:16px;line-height:1.8;margin-top:24px;margin-bottom:40px">
+                SmartSpace ingests data from 40+ sources — government registrations, builder launches, metro expansions,
+                school ratings, crime data — and surfaces it as actionable intelligence on an interactive map. Know
+                exactly why one sector commands a 30% premium over the next.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <div
+                    style="display:flex;align-items:center;gap:16px;padding:20px;background:var(--charcoal);border:0.5px solid var(--border-light);border-radius:16px">
+                    <div
+                        style="width:40px;height:40px;background:rgba(201,168,76,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+                        📈</div>
+                    <div>
+                        <div style="font-size:14px;font-weight:600;color:var(--cream);margin-bottom:2px">Price
+                            Appreciation Forecasts</div>
+                        <div style="font-size:13px;color:var(--light-gray)">3-year AI-powered price trajectory per
+                            micro-market</div>
+                    </div>
+                </div>
+                <div
+                    style="display:flex;align-items:center;gap:16px;padding:20px;background:var(--charcoal);border:0.5px solid var(--border-light);border-radius:16px">
+                    <div
+                        style="width:40px;height:40px;background:rgba(58,140,126,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+                        🏗️</div>
+                    <div>
+                        <div style="font-size:14px;font-weight:600;color:var(--cream);margin-bottom:2px">Infrastructure
+                            Pipeline</div>
+                        <div style="font-size:13px;color:var(--light-gray)">Upcoming metro lines, highways, schools,
+                            malls on map</div>
+                    </div>
+                </div>
+                <div
+                    style="display:flex;align-items:center;gap:16px;padding:20px;background:var(--charcoal);border:0.5px solid var(--border-light);border-radius:16px">
+                    <div
+                        style="width:40px;height:40px;background:rgba(74,111,165,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+                        📋</div>
+                    <div>
+                        <div style="font-size:14px;font-weight:600;color:var(--cream);margin-bottom:2px">RERA Registry
+                            Integration</div>
+                        <div style="font-size:13px;color:var(--light-gray)">Verified, compliant listings only — fraud
+                            detection built in</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MATCHMAKER SECTION -->
+    <section id="matchmaker">
+        <div class="matchmaker">
+            <div class="match-container fade-up">
+                <div class="match-header">
+                    <div>
+                        <div class="section-label">Lifestyle Matchmaker</div>
+                        <h2>Find your <em>perfect pair</em> of home + office</h2>
+                    </div>
+                    <p style="color:var(--light-gray);font-size:15px;line-height:1.8;padding-top:16px">
+                        The only AI that simultaneously matches your home and workplace — factoring in real commute
+                        times, school catchments, air quality, social scene, and your lifestyle preferences.
+                    </p>
+                </div>
+
+                <div class="match-form">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <select class="form-select">
+                            <option>Gurugram / NCR</option>
+                            <option>Mumbai</option>
+                            <option>Bengaluru</option>
+                            <option>Hyderabad</option>
+                            <option>Pune</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Office Location</label>
+                        <input type="text" class="form-input" placeholder="e.g. Cyber City, Gurgaon"
+                            value="Cyber City, Gurugram">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Budget (Home)</label>
+                        <select class="form-select">
+                            <option>₹50L – ₹80L</option>
+                            <option selected>₹80L – ₹1.2Cr</option>
+                            <option>₹1.2Cr – ₹2Cr</option>
+                            <option>₹2Cr+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Commute</label>
+                        <select class="form-select">
+                            <option>20 min</option>
+                            <option selected>30 min</option>
+                            <option>45 min</option>
+                            <option>60 min</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1">
+                        <label class="form-label">Lifestyle Priorities</label>
+                        <div class="lifestyle-chips">
+                            <button class="chip active" onclick="this.classList.toggle('active')">Good Schools</button>
+                            <button class="chip active" onclick="this.classList.toggle('active')">Metro Access</button>
+                            <button class="chip" onclick="this.classList.toggle('active')">Green Spaces</button>
+                            <button class="chip" onclick="this.classList.toggle('active')">Fine Dining</button>
+                            <button class="chip active" onclick="this.classList.toggle('active')">Low Pollution</button>
+                            <button class="chip" onclick="this.classList.toggle('active')">Gated Community</button>
+                            <button class="chip" onclick="this.classList.toggle('active')">Pet Friendly</button>
+                            <button class="chip" onclick="this.classList.toggle('active')">Weekend Markets</button>
+                        </div>
+                    </div>
+                    <div style="grid-column:1/-1">
+                        <button class="btn-primary"
+                            style="width:100%;justify-content:center;border-radius:16px;padding:18px"
+                            onclick="showResults()">
+                            🔍 Find My Perfect Match
+                        </button>
+                    </div>
+                </div>
+
+                <div class="match-results" id="matchResults" style="display:none">
+                    <div class="commute-bar">
+                        <div class="commute-icon">🚇</div>
+                        <div class="commute-info">
+                            <div class="commute-label">Optimal commute route found</div>
+                            <div class="commute-val">22 min door-to-door</div>
+                        </div>
+                        <div class="commute-route">
+                            <div class="route-dot"></div>
+                            Sector 56 → HUDA City Centre → Cyber City
+                        </div>
+                    </div>
+
+                    <div class="match-card">
+                        <div class="match-card-img">
+                            <svg class="property-visual" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="300" height="160" fill="#1C1A16" />
+                                <rect x="30" y="40" width="240" height="100" rx="4" fill="#2E2B26" />
+                                <rect x="50" y="20" width="200" height="130" rx="4" fill="#3A3732" />
+                                <rect x="70" y="60" width="50" height="60" rx="2" fill="#2E2B26" />
+                                <rect x="140" y="70" width="40" height="50" rx="2" fill="#2E2B26" />
+                                <rect x="200" y="60" width="40" height="60" rx="2" fill="#2E2B26" />
+                                <rect x="80" y="75" width="30" height="20" rx="1" fill="rgba(201,168,76,0.3)" />
+                                <rect x="150" y="82" width="20" height="15" rx="1" fill="rgba(201,168,76,0.3)" />
+                                <rect x="210" y="75" width="20" height="20" rx="1" fill="rgba(201,168,76,0.3)" />
+                                <rect x="100" y="110" width="100" height="40" rx="0" fill="#1C1A16" />
+                                <rect x="130" y="118" width="40" height="32" rx="1" fill="#2E2B26" />
+                                <circle cx="240" cy="30" r="12" fill="rgba(201,168,76,0.2)"
+                                    stroke="rgba(201,168,76,0.5)" stroke-width="1" />
+                                <text x="240" y="35" text-anchor="middle" fill="#C9A84C" font-size="10"
+                                    font-family="sans-serif">NEW</text>
+                            </svg>
+                            <div class="match-card-badge" style="color:var(--accent-teal)">🏠 Home</div>
+                            <div class="match-score">98% Match</div>
+                        </div>
+                        <div class="match-card-body">
+                            <div class="match-price">₹98.5 Lac</div>
+                            <div class="match-location">📍 Sector 56, Gurugram · 3 BHK</div>
+                            <div class="match-meta">
+                                <span class="meta-item">🛏 3 Beds</span>
+                                <span class="meta-item">🚿 2 Baths</span>
+                                <span class="meta-item">📐 1,450 sq.ft</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="match-card">
+                        <div class="match-card-img">
+                            <svg class="property-visual" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="300" height="160" fill="#1C1A16" />
+                                <rect x="40" y="50" width="220" height="90" rx="4" fill="#2E2B26" />
+                                <rect x="60" y="30" width="180" height="110" rx="8" fill="#3A3732" />
+                                <rect x="75" y="50" width="50" height="70" rx="2" fill="#2E2B26" />
+                                <rect x="145" y="60" width="35" height="60" rx="2" fill="#2E2B26" />
+                                <rect x="200" y="50" width="30" height="70" rx="2" fill="#2E2B26" />
+                                <rect x="82" y="60" width="36" height="22" rx="1" fill="rgba(58,140,126,0.3)" />
+                                <rect x="152" y="72" width="21" height="16" rx="1" fill="rgba(58,140,126,0.3)" />
+                                <rect x="205" y="62" width="18" height="18" rx="1" fill="rgba(58,140,126,0.3)" />
+                                <text x="150" y="148" text-anchor="middle" fill="#4A4740" font-size="9"
+                                    font-family="sans-serif">DLF Phase 2</text>
+                            </svg>
+                            <div class="match-card-badge" style="color:var(--accent-blue)">🏢 Office Zone</div>
+                            <div class="match-score">94% Match</div>
+                        </div>
+                        <div class="match-card-body">
+                            <div class="match-price">₹1.09 Cr</div>
+                            <div class="match-location">📍 DLF Phase 2, Gurugram · 3 BHK</div>
+                            <div class="match-meta">
+                                <span class="meta-item">🛏 3 Beds</span>
+                                <span class="meta-item">🚿 2 Baths</span>
+                                <span class="meta-item">📐 1,620 sq.ft</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AUTO LISTING SECTION -->
+    <section class="listing-section" id="listings">
+        <div class="section-label">Auto-Listing Generator</div>
+        <h2>Upload a photo.<br>Speak a note. <em>Done.</em></h2>
+
+        <div class="listing-container">
+            <div>
+                <p style="color:var(--light-gray);font-size:16px;line-height:1.8;margin-bottom:32px">
+                    SmartSpace transforms your raw photos and voice notes into polished, SEO-optimised property listings
+                    in seconds — in English or Hindi. No copywriting skills needed.
+                </p>
+
+                <div class="upload-zone">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-title">Upload Property Photos</div>
+                    <div class="upload-sub">Drag & drop or click to upload · JPG, PNG, HEIC · Max 50MB</div>
+                    <div style="display:flex;justify-content:center;margin-top:16px">
+                        <button class="voice-btn" onclick="toggleVoice(this)">
+                            <div class="voice-wave" id="vwave">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            Record Voice Note (EN / HI)
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top:24px;padding:24px;background:var(--dark);border:0.5px solid var(--border-light);border-radius:20px">
+                    <div
+                        style="font-size:12px;font-weight:600;color:var(--light-gray);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:16px">
+                        What AI detects automatically:</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                        <div class="listing-feature">Room dimensions & layout</div>
+                        <div class="listing-feature">Natural lighting quality</div>
+                        <div class="listing-feature">Furnishing & fixtures</div>
+                        <div class="listing-feature">Floor & wall materials</div>
+                        <div class="listing-feature">View quality & direction</div>
+                        <div class="listing-feature">Condition assessment</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="generated-listing">
+                <div class="listing-preview-header">
+                    <div class="listing-preview-title">✨ AI-Generated Listing</div>
+                    <div class="lang-switch">
+                        <button class="lang-btn active" onclick="switchLang('en',this)">EN</button>
+                        <button class="lang-btn" onclick="switchLang('hi',this)">HI</button>
+                    </div>
+                </div>
+                <div class="listing-preview-body">
+                    <div id="listingContent">
+                        <div class="listing-generated-title">Luminous 3BHK with City Views — Premium Living in Sector 56
+                        </div>
+                        <div class="listing-generated-sub">📍 Sector 56, Gurugram · ₹98.5 Lac · RERA Verified · DLF
+                            Approved</div>
+                        <div class="listing-features-grid">
+                            <div class="listing-feature">3 Bedrooms, 2 Bathrooms</div>
+                            <div class="listing-feature">1,450 sq.ft carpet area</div>
+                            <div class="listing-feature">South-facing, ample light</div>
+                            <div class="listing-feature">Modular kitchen included</div>
+                            <div class="listing-feature">Covered parking × 2</div>
+                            <div class="listing-feature">24/7 security + CCTV</div>
+                        </div>
+                        <div class="listing-desc">
+                            A rare opportunity to own a meticulously maintained 3BHK apartment in the heart of Sector
+                            56, Gurugram. The south-facing unit receives abundant natural light throughout the day. The
+                            spacious living room opens to a private balcony with unobstructed skyline views. The modular
+                            kitchen features premium countertops and ample storage. Walking distance to HUDA City Centre
+                            metro, top-rated schools, and premium retail.
+                        </div>
+                    </div>
+                    <div id="listingContentHi" style="display:none">
+                        <div class="listing-generated-title">सेक्टर 56 में शानदार 3BHK — प्रीमियम लिविंग</div>
+                        <div class="listing-generated-sub">📍 सेक्टर 56, गुरुग्राम · ₹98.5 लाख · RERA वेरिफाइड</div>
+                        <div class="listing-features-grid">
+                            <div class="listing-feature">3 बेडरूम, 2 बाथरूम</div>
+                            <div class="listing-feature">1,450 वर्ग फुट कारपेट एरिया</div>
+                            <div class="listing-feature">दक्षिण मुखी, भरपूर रोशनी</div>
+                            <div class="listing-feature">मॉड्यूलर किचन शामिल</div>
+                            <div class="listing-feature">2 कवर्ड पार्किंग</div>
+                            <div class="listing-feature">24/7 सुरक्षा + CCTV</div>
+                        </div>
+                        <div class="listing-desc" style="font-family:'DM Sans',sans-serif">
+                            गुरुग्राम के सेक्टर 56 में एक बेहतरीन 3BHK अपार्टमेंट खरीदने का अवसर। दक्षिण मुखी यूनिट में
+                            पूरे दिन प्राकृतिक रोशनी रहती है। विशाल लिविंग रूम एक निजी बालकनी से जुड़ा है जहाँ से शहर का
+                            नज़ारा दिखता है। मॉड्यूलर किचन में प्रीमियम काउंटरटॉप और भरपूर स्टोरेज है। HUDA सिटी सेंटर
+                            मेट्रो, स्कूल और मार्केट तक पैदल दूरी।
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how">
+        <div class="section-label">Process</div>
+        <h2>From conversation to<br><em>keys in hand</em></h2>
+
+        <div class="steps-container">
+            <div class="steps-line"></div>
+            <div class="step fade-up">
+                <div class="step-num">01</div>
+                <div class="step-content">
+                    <h3>Tell SmartSpace your story</h3>
+                    <p>Chat in English or Hindi. Share your lifestyle, family needs, budget, and where you work. Our AI
+                        builds a rich preference profile — not just filters, but your actual life context.</p>
+                </div>
+            </div>
+            <div class="step fade-up">
+                <div class="step-num">02</div>
+                <div class="step-content">
+                    <h3>AI analyses the entire city market</h3>
+                    <p>SmartSpace cross-references 40+ data sources — price registries, metro maps, school rankings, air
+                        quality, crime data, builder reputation — to find neighbourhoods that truly fit you.</p>
+                </div>
+            </div>
+            <div class="step fade-up">
+                <div class="step-num">03</div>
+                <div class="step-content">
+                    <h3>Receive paired home + office matches</h3>
+                    <p>Get a shortlist of homes and office spaces that work together, with real commute times,
+                        investment scores, and lifestyle compatibility ratings. Each recommendation comes with clear
+                        reasoning.</p>
+                </div>
+            </div>
+            <div class="step fade-up">
+                <div class="step-num">04</div>
+                <div class="step-content">
+                    <h3>Tour, negotiate, and close — guided by AI</h3>
+                    <p>SmartSpace helps you prepare for site visits, flags negotiation opportunities, generates legal
+                        checklists, auto-fills documentation, and tracks your deal through to registration.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+        <div class="pricing-header fade-up">
+            <div class="section-label">Pricing</div>
+            <h2>Simple, <em>transparent</em> pricing</h2>
+            <p style="color:var(--light-gray);font-size:16px;margin-top:16px">No hidden charges. Cancel anytime.</p>
+        </div>
+
+        <div class="pricing-grid stagger">
+            <div class="price-card">
+                <div class="price-plan">Explorer</div>
+                <div class="price-amount">Free</div>
+                <div class="price-period">forever, no card needed</div>
+                <ul class="price-features">
+                    <li>5 AI property searches/month</li>
+                    <li>Basic market heatmaps</li>
+                    <li>City overview analytics</li>
+                    <li>Chat in English</li>
+                    <li>2 listing generations</li>
+                </ul>
+                <a href="#" class="btn-secondary" style="width:100%;justify-content:center;border-radius:12px">Get
+                    Started Free</a>
+            </div>
+
+            <div class="price-card featured">
+                <div class="price-featured-badge">Most Popular</div>
+                <div class="price-plan">Professional</div>
+                <div class="price-amount">₹999</div>
+                <div class="price-period">per month, billed annually</div>
+                <ul class="price-features">
+                    <li>Unlimited AI searches</li>
+                    <li>Full paired home + office matching</li>
+                    <li>Real commute calculations</li>
+                    <li>Bilingual chat (EN + HI)</li>
+                    <li>Investment scoring & forecasts</li>
+                    <li>Unlimited listing generation</li>
+                    <li>RERA verification integration</li>
+                </ul>
+                <a href="#" class="btn-primary" style="width:100%;justify-content:center;border-radius:12px">Start Free
+                    Trial</a>
+            </div>
+
+            <div class="price-card">
+                <div class="price-plan">Enterprise</div>
+                <div class="price-amount">Custom</div>
+                <div class="price-period">for brokerages & developers</div>
+                <ul class="price-features">
+                    <li>All Professional features</li>
+                    <li>White-label platform</li>
+                    <li>Bulk listing management</li>
+                    <li>API access & webhooks</li>
+                    <li>Dedicated AI model fine-tuning</li>
+                    <li>Priority support + SLA</li>
+                </ul>
+                <a href="#" class="btn-secondary" style="width:100%;justify-content:center;border-radius:12px">Contact
+                    Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">
+                    <div class="nav-logo-dot"></div>
+                    SmartSpace
+                </div>
+                <p class="footer-desc">India's most intelligent real estate companion. From market analysis to matched
+                    living — powered by AI, designed for humans.</p>
+                <div class="footer-badges">
+                    <div class="badge">🔒 SOC 2 Certified</div>
+                    <div class="badge">✅ RERA Compliant</div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Market Maps</a></li>
+                    <li><a href="#">Home Matcher</a></li>
+                    <li><a href="#">Listing AI</a></li>
+                    <li><a href="#">Investment Scores</a></li>
+                    <li><a href="#">Document AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul class="footer-links">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Cities</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Delhi NCR</a></li>
+                    <li><a href="#">Mumbai</a></li>
+                    <li><a href="#">Bengaluru</a></li>
+                    <li><a href="#">Hyderabad</a></li>
+                    <li><a href="#">Pune</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-copy">© 2026 SmartSpace Technologies Pvt. Ltd. All rights reserved.</div>
+            <div style="display:flex;gap:24px;font-size:13px">
+                <a href="#" style="color:var(--mid-gray);text-decoration:none">Privacy Policy</a>
+                <a href="#" style="color:var(--mid-gray);text-decoration:none">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // === SCROLL ANIMATIONS ===
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(el => {
+                if (el.isIntersecting) {
+                    el.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-up, .stagger').forEach(el => observer.observe(el));
+
+        // === CHAT FUNCTIONALITY ===
+        const chatResponses = [
+            "I can see you're interested in that area. Sector 56 has seen 12.4% appreciation in the last year — higher than the NCR average of 8.1%. Would you like me to compare it with Sector 50 as well?",
+            "Great question! Based on your commute requirement to Cyber City, the HUDA City Centre metro line is ideal. Homes within 800m of the station command a 15% premium but offer significant time savings.",
+            "For your budget of ₹1.2Cr with good schools, I'd also suggest DLF Phase 3 and Sushant Lok — both have top CBSE schools within 2km and strong rental demand if you ever decide to let it out.",
+        ];
+        let responseIndex = 0;
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const body = document.getElementById('chatBody');
+            if (!input.value.trim()) return;
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg user';
+            userMsg.innerHTML = `<div class="chat-avatar avatar-user">You</div><div class="chat-bubble">${input.value}</div>`;
+            body.appendChild(userMsg);
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-msg';
+                aiMsg.innerHTML = `<div class="chat-avatar avatar-ai">S</div><div class="chat-bubble">${chatResponses[responseIndex % chatResponses.length]}</div>`;
+                body.appendChild(aiMsg);
+                responseIndex++;
+                body.scrollTop = body.scrollHeight;
+            }, 800);
+        }
+
+        document.getElementById('chatInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') sendChat();
+        });
+
+        // === MATCHMAKER ===
+        function showResults() {
+            const results = document.getElementById('matchResults');
+            results.style.display = 'grid';
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // === LISTING LANGUAGE SWITCH ===
+        function switchLang(lang, btn) {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('listingContent').style.display = lang === 'en' ? 'block' : 'none';
+            document.getElementById('listingContentHi').style.display = lang === 'hi' ? 'block' : 'none';
+        }
+
+        // === VOICE BUTTON TOGGLE ===
+        let voiceActive = false;
+        function toggleVoice(btn) {
+            voiceActive = !voiceActive;
+            const waves = document.getElementById('vwave').querySelectorAll('span');
+            waves.forEach(w => {
+                w.style.animationPlayState = voiceActive ? 'running' : 'paused';
+                w.style.background = voiceActive ? '#C46E78' : 'var(--accent-warm)';
+            });
+            btn.style.borderColor = voiceActive ? 'rgba(196,110,120,0.5)' : 'rgba(212,113,74,0.3)';
+            btn.style.background = voiceActive ? 'rgba(196,110,120,0.15)' : 'rgba(212,113,74,0.15)';
+        }
+
+        // === LIFESTYLE CHIPS ===
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', function () {
+                this.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+
+</html>
